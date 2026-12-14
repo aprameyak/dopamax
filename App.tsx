@@ -29,7 +29,7 @@ export default function App() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isDatabaseReady, setIsDatabaseReady] = useState(false);
-  const [showCompletedTasks, setShowCompletedTasks] = useState(false);
+  const [taskFilter, setTaskFilter] = useState<'all' | 'active' | 'completed'>('active');
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   useEffect(() => {
@@ -254,9 +254,12 @@ export default function App() {
   const progress = totalTasks > 0 ? completedTasks / totalTasks : 0;
   const totalDopamine = tasks.filter(task => task.completed).length;
 
-  const visibleTasks = showCompletedTasks 
-    ? tasks 
-    : tasks.filter(task => !task.completed);
+  const visibleTasks =
+    taskFilter === 'all'
+      ? tasks
+      : taskFilter === 'completed'
+      ? tasks.filter(task => task.completed)
+      : tasks.filter(task => !task.completed);
 
   const getProgressColor = () => {
     if (progress >= 0.8) return '#8B5CF6';
@@ -343,29 +346,39 @@ export default function App() {
       <ScrollView style={styles.tasksContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.tasksHeader}>
           <Text style={styles.sectionTitle}>Your Tasks</Text>
-          {completedTasks > 0 && (
-            <TouchableOpacity
-              style={styles.toggleButton}
-              onPress={() => setShowCompletedTasks(!showCompletedTasks)}
-            >
-              <Text style={styles.toggleButtonText}>
-                {showCompletedTasks ? 'Hide' : 'Show'} Completed ({completedTasks})
-              </Text>
-            </TouchableOpacity>
-          )}
+          <View style={styles.filterRow}>
+            {(['active', 'all', 'completed'] as const).map(option => (
+              <TouchableOpacity
+                key={option}
+                style={[styles.toggleButton, taskFilter === option && styles.toggleButtonActive]}
+                onPress={() => setTaskFilter(option)}
+              >
+                <Text
+                  style={[styles.toggleButtonText, taskFilter === option && styles.toggleButtonTextActive]}
+                >
+                  {option === 'active' ? 'Active' : option === 'completed' ? `Completed (${completedTasks})` : 'All'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
         
         {visibleTasks.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>🎯</Text>
             <Text style={styles.emptyText}>
-              {tasks.length === 0 ? 'No tasks yet!' : 'All tasks completed!'}
+              {tasks.length === 0
+                ? 'No tasks yet!'
+                : taskFilter === 'completed'
+                ? 'No completed tasks yet'
+                : 'All tasks completed!'}
             </Text>
             <Text style={styles.emptySubtext}>
-              {tasks.length === 0 
+              {tasks.length === 0
                 ? 'Add your first dopamine-boosting task above'
-                : 'Great job! Add more tasks to keep the momentum going'
-              }
+                : taskFilter === 'completed'
+                ? 'Finish a task to see it here'
+                : 'Great job! Add more tasks to keep the momentum going'}
             </Text>
           </View>
         ) : (
@@ -601,16 +614,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
+  filterRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
   toggleButton: {
     backgroundColor: '#F3F4F6',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
   },
+  toggleButtonActive: {
+    backgroundColor: '#8B5CF6',
+  },
   toggleButtonText: {
     fontSize: 12,
     color: '#8B5CF6',
     fontWeight: '600',
+  },
+  toggleButtonTextActive: {
+    color: '#FFFFFF',
   },
   emptyState: {
     alignItems: 'center',
