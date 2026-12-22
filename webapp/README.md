@@ -19,6 +19,37 @@
 
 - **Frontend**: Next.js, React, TypeScript
 
+## Getting Started
+
+### Prerequisites
+
+- **Node.js 20** (matches the `node-version: 20` setup in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml))
+- **npm** (bundled with Node.js)
+- No environment variables are required.
+
+### Installation & Local Development
+
+From the repository root, move into `webapp/`, install dependencies, and start the development server:
+
+```bash
+cd webapp
+npm install   # or `npm ci` for a clean lockfile install (used in CI)
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser to view the site.
+
+### Available Scripts
+
+Run inside `webapp/`:
+
+| Script | Command | Description |
+| --- | --- | --- |
+| `npm run dev` | `next dev` | Starts the local development server on port 3000 |
+| `npm run build` | `next build` | Creates the production build (also run in CI) |
+| `npm start` | `next start` | Serves the production build locally after `npm run build` |
+| `npm run lint` | `next lint` | Runs ESLint checks |
+
 ## Deployment
 
 Visit the live site at [https://dopamax-admin.vercel.app](https://dopamax-admin.vercel.app)
