@@ -424,6 +424,7 @@ export default function App() {
                       >
                         {task.title}
                       </Text>
+                      <Text style={styles.taskScore}>Score: {task.dopamineScore}</Text>
                     </View>
                   </TouchableOpacity>
                   
@@ -680,6 +681,11 @@ const styles = StyleSheet.create({
   },
   taskInfo: {
     flex: 1,
+  },
+  taskScore: {
+    fontSize: 12,
+    color: '#888',
+    marginTop: 2,
   },
   taskTitle: {
     fontSize: 16,
