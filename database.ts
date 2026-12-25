@@ -35,6 +35,8 @@ class DatabaseService {
   async addTask(task: Omit<Task, 'id'>): Promise<TaskWithId> {
     if (!this.db) throw new Error('Database not initialized');
     
+    if (!task.title.trim()) throw new Error('Task title is required');
+    
     const result = await this.db.runAsync(
       'INSERT INTO tasks (title, score, completed, createdAt) VALUES (?, ?, ?, ?)',
       [task.title, task.score, task.completed ? 1 : 0, task.createdAt]
@@ -68,6 +70,7 @@ class DatabaseService {
 
   async updateTask(id: number, updates: Partial<Task>): Promise<void> {
     if (!this.db) throw new Error('Database not initialized');
+    if (updates.title !== undefined && !updates.title.trim()) throw new Error('Task title is required');
     
     const setClause = Object.keys(updates)
       .filter(key => key !== 'id')
