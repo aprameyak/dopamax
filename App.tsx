@@ -49,6 +49,11 @@ export default function App() {
           }));
         
         setTasks(tasks);
+
+        const savedFilter = await databaseService.getPreference('taskFilter');
+        if (savedFilter === 'all' || savedFilter === 'active' || savedFilter === 'completed') {
+          setTaskFilter(savedFilter);
+        }
         
         await setupNotifications();
       } catch (error) {
@@ -351,7 +356,12 @@ export default function App() {
               <TouchableOpacity
                 key={option}
                 style={[styles.toggleButton, taskFilter === option && styles.toggleButtonActive]}
-                onPress={() => setTaskFilter(option)}
+                onPress={() => {
+                  setTaskFilter(option);
+                  databaseService.setPreference('taskFilter', option).catch(() => {
+                    Alert.alert('Error', 'Could not save your filter choice.');
+                  });
+                }}
               >
                 <Text
                   style={[styles.toggleButtonText, taskFilter === option && styles.toggleButtonTextActive]}
