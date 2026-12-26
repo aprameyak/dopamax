@@ -70,6 +70,27 @@ export default function Support() {
           </p>
         </div>
         
+        <div style={{
+          marginTop: '1.5rem',
+          padding: '1.5rem',
+          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          borderRadius: '8px'
+        }}>
+          <h2 style={{
+            fontSize: '1.2rem',
+            marginBottom: '1rem'
+          }}>
+            How scoring works
+          </h2>
+          <p style={{
+            opacity: 0.8,
+            lineHeight: '1.5'
+          }}>
+            Each completed task is worth one point, and the progress bar shows
+            how many of your tasks are done. Tasks are stored on your device.
+          </p>
+        </div>
+
         <Link href="/" style={{
           display: 'inline-block',
           marginTop: '2rem',
