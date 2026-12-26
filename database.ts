@@ -27,9 +27,24 @@ class DatabaseService {
           completed BOOLEAN NOT NULL DEFAULT 0,
           createdAt TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS preferences (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL
+        );
       `);
     } catch (error) {
     }
+  }
+
+  async getPreference(key: string): Promise<string | null> {
+    if (!this.db) return null;
+    const row = await this.db.getFirstAsync<{ value: string }>('SELECT value FROM preferences WHERE key = ?', [key]);
+    return row?.value ?? null;
+  }
+
+  async setPreference(key: string, value: string): Promise<void> {
+    if (!this.db) return;
+    await this.db.runAsync('INSERT OR REPLACE INTO preferences (key, value) VALUES (?, ?)', [key, value]);
   }
 
   async addTask(task: Omit<Task, 'id'>): Promise<TaskWithId> {
