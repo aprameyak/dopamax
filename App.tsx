@@ -358,7 +358,9 @@ export default function App() {
                 style={[styles.toggleButton, taskFilter === option && styles.toggleButtonActive]}
                 onPress={() => {
                   setTaskFilter(option);
-                  databaseService.setPreference('taskFilter', option).catch(() => {});
+                  databaseService.setPreference('taskFilter', option).catch(() => {
+                    Alert.alert('Error', 'Could not save your filter choice.');
+                  });
                 }}
               >
                 <Text
