@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
-import { databaseService, Task as DatabaseTask, TaskWithId } from './database';
+import { databaseService, Task as DatabaseTask, TaskSort } from './database';
 
 interface Task {
   id: string;
@@ -20,7 +20,10 @@ interface Task {
 }
 
 export default function App() {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [{ tasks, taskSort }, setTaskList] = useState<{ tasks: Task[]; taskSort: TaskSort }>({
+    tasks: [],
+    taskSort: 'newest',
+  });
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [editTaskTitle, setEditTaskTitle] = useState('');
@@ -38,7 +41,9 @@ export default function App() {
         await databaseService.initDatabase();
         setIsDatabaseReady(true);
         
-        const dbTasks = await databaseService.getTasks();
+        const savedSort = await databaseService.getPreference('taskSort');
+        const taskSort = savedSort === 'oldest' ? 'oldest' : 'newest';
+        const dbTasks = await databaseService.getTasks(taskSort);
         const tasks = dbTasks
           .filter(task => task.id !== undefined)
           .map(task => ({
@@ -48,7 +53,7 @@ export default function App() {
             completed: task.completed,
           }));
         
-        setTasks(tasks);
+        setTaskList({ tasks, taskSort });
 
         const savedFilter = await databaseService.getPreference('taskFilter');
         if (savedFilter === 'all' || savedFilter === 'active' || savedFilter === 'completed') {
@@ -107,6 +112,22 @@ export default function App() {
     }
   };
 
+  const toggleTaskSort = () => {
+    const nextSort = taskSort === 'newest' ? 'oldest' : 'newest';
+    // Both orders reverse the date and ID tie-breaker. Keep unsaved local changes.
+    setTaskList(current => ({ tasks: [...current.tasks].reverse(), taskSort: nextSort }));
+    databaseService.setPreference('taskSort', nextSort).catch(() => {
+      Alert.alert('Error', 'Could not save your sort choice.');
+    });
+  };
+
+  const insertTask = (task: Task) => {
+    setTaskList(({ tasks, taskSort }) => ({
+      tasks: taskSort === 'newest' ? [task, ...tasks] : [...tasks, task],
+      taskSort,
+    }));
+  };
+
   const addTask = async () => {
     if (newTaskTitle.trim() === '') {
       Alert.alert('Error', 'Please enter a task title');
@@ -129,7 +150,7 @@ export default function App() {
           dopamineScore: savedTask.score,
           completed: savedTask.completed,
         };
-        setTasks([...tasks, newTask]);
+        insertTask(newTask);
       } catch (error) {
         Alert.alert('Warning', 'Task saved locally but failed to save to database.');
         
@@ -139,7 +160,7 @@ export default function App() {
           dopamineScore: 1,
           completed: false,
         };
-        setTasks([...tasks, newTask]);
+        insertTask(newTask);
       }
     } else {
       const newTask: Task = {
@@ -148,7 +169,7 @@ export default function App() {
         dopamineScore: 1,
         completed: false,
       };
-      setTasks([...tasks, newTask]);
+      insertTask(newTask);
     }
      
     setNewTaskTitle('');
@@ -159,7 +180,7 @@ export default function App() {
       task.id === taskId ? { ...task, completed: !task.completed } : task
     );
     
-    setTasks(updatedTasks);
+    setTaskList({ tasks: updatedTasks, taskSort });
 
     if (isDatabaseReady) {
       try {
@@ -186,7 +207,7 @@ export default function App() {
   const deleteTask = async () => {
     if (!taskToDelete) return;
     
-    setTasks(tasks.filter(task => task.id !== taskToDelete));
+    setTaskList({ tasks: tasks.filter(task => task.id !== taskToDelete), taskSort });
 
     if (isDatabaseReady) {
       try {
@@ -220,7 +241,7 @@ export default function App() {
       task.id === editingTask.id ? { ...task, title: editTaskTitle.trim() } : task
     );
     
-    setTasks(updatedTasks);
+    setTaskList({ tasks: updatedTasks, taskSort });
 
     if (isDatabaseReady) {
       try {
@@ -350,7 +371,21 @@ export default function App() {
 
       <ScrollView style={styles.tasksContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.tasksHeader}>
-          <Text style={styles.sectionTitle}>Your Tasks</Text>
+          <View style={styles.tasksTitleRow}>
+            <Text style={[styles.sectionTitle, styles.tasksTitle]}>Your Tasks</Text>
+            <TouchableOpacity
+              style={styles.toggleButton}
+              accessibilityRole="button"
+              accessibilityLabel={`Sort by creation date, ${taskSort} first`}
+              accessibilityHint={`Switch to ${taskSort === 'newest' ? 'oldest' : 'newest'} first`}
+              hitSlop={8}
+              onPress={toggleTaskSort}
+            >
+              <Text style={styles.toggleButtonText}>
+                {taskSort === 'newest' ? '↓ Newest first' : '↑ Oldest first'}
+              </Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.filterRow}>
             {(['active', 'all', 'completed'] as const).map(option => (
               <TouchableOpacity
@@ -620,13 +655,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   tasksHeader: {
+    marginBottom: 16,
+    gap: 12,
+  },
+  tasksTitleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    flexWrap: 'wrap',
+  },
+  tasksTitle: {
+    marginBottom: 0,
   },
   filterRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
   },
   toggleButton: {

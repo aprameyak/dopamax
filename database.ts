@@ -12,6 +12,8 @@ export interface TaskWithId extends Task {
   id: number;
 }
 
+export type TaskSort = 'newest' | 'oldest';
+
 class DatabaseService {
   private db: SQLite.SQLiteDatabase | null = null;
 
@@ -66,12 +68,13 @@ class DatabaseService {
     };
   }
 
-  async getTasks(): Promise<Task[]> {
+  async getTasks(sort: TaskSort = 'newest'): Promise<Task[]> {
     if (!this.db) throw new Error('Database not initialized');
     
     try {
+      const direction = sort === 'oldest' ? 'ASC' : 'DESC';
       const result = await this.db.getAllAsync<Task>(
-        'SELECT * FROM tasks ORDER BY createdAt DESC'
+        `SELECT * FROM tasks ORDER BY createdAt ${direction}, id ${direction}`
       );
       
       return result.map(task => ({
