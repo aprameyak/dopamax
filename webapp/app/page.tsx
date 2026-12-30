@@ -1,9 +1,23 @@
 import Link from 'next/link'
 import Icon from './components/Icon'
 
+export const metadata = { alternates: { canonical: "https://dopamaxadmin.aprameyakannan.com/" } };
+
 export default function Home() {
   return (
     <div className="landing">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Dopamax",
+            url: "https://dopamaxadmin.aprameyakannan.com/",
+            description: "Organize tasks and track progress.",
+          }),
+        }}
+      />
       <div className="landing-brand">
         <Icon src="icon.png" alt="Dopamax Icon" width={80} height={80} />
         <h1 className="landing-title">Dopamax</h1>
