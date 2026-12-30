@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dopamaxadmin.aprameyakannan.com/sitemap.xml
