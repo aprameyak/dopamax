@@ -110,26 +110,6 @@ class DatabaseService {
     
     await this.db.runAsync('DELETE FROM tasks WHERE id = ?', [id]);
   }
-
-  async getCompletedTasksCount(): Promise<number> {
-    if (!this.db) throw new Error('Database not initialized');
-    
-    const result = await this.db.getFirstAsync<{count: number}>(
-      'SELECT COUNT(*) as count FROM tasks WHERE completed = 1'
-    );
-    
-    return result?.count || 0;
-  }
-
-  async getTotalDopamine(): Promise<number> {
-    if (!this.db) throw new Error('Database not initialized');
-    
-    const result = await this.db.getFirstAsync<{total: number}>(
-      'SELECT SUM(score) as total FROM tasks WHERE completed = 1'
-    );
-    
-    return result?.total || 0;
-  }
 }
 
 export const databaseService = new DatabaseService(); 
